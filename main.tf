@@ -54,6 +54,12 @@ resource "random_password" "password" {
   count   = module.this.enabled && var.master_password == "" ? 1 : 0
   length  = 16
   special = false
+
+  # An imported random_password gets provider defaults for these attributes,
+  # which would force a new password on the next apply.
+  lifecycle {
+    ignore_changes = [length, lower, min_lower, min_numeric, min_special, min_upper, numeric, override_special, special, upper]
+  }
 }
 
 resource "aws_docdb_cluster" "default" {
